@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecureVault – Secure File Encryption & Image Steganography System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+<!-- Sidebar (offcanvas on mobile) -->
+<aside id="sidebar" class="offcanvas-lg offcanvas-start p-3">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="brand"><i class="bi bi-shield-lock-fill me-2"></i>SecureVault</div>
+    <button class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar"></button>
+  </div>
+  <nav class="nav flex-column">
+    <a href="#" class="nav-link" data-view="dashboard"><i class="bi bi-speedometer2"></i>Dashboard</a>
+    <a href="#" class="nav-link" data-view="encrypt"><i class="bi bi-file-earmark-lock2"></i>File Encryption</a>
+    <a href="#" class="nav-link" data-view="stego"><i class="bi bi-image"></i>Image Steganography</a>
+    <a href="#" class="nav-link" data-view="history"><i class="bi bi-clock-history"></i>Activity History</a>
+    <a href="#" class="nav-link" data-view="learn"><i class="bi bi-mortarboard"></i>Learning Center</a>
+    <a href="#" class="nav-link" data-view="about"><i class="bi bi-info-circle"></i>About Project</a>
+  </nav>
+  <small class="text-body-secondary mt-auto pt-4"><i class="bi bi-cpu me-1"></i>All processing happens in your browser. Nothing is uploaded.</small>
+</aside>
+
+<main class="p-3 p-md-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <button class="btn btn-outline-secondary d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#sidebar"><i class="bi bi-list"></i></button>
+    <div class="ms-auto"><button id="themeBtn" class="btn btn-outline-secondary" title="Toggle theme"></button></div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section class="view" id="view-dashboard">
+    <div class="hero p-4 p-md-5 mb-4">
+      <h1 class="h2 fw-bold"><i class="bi bi-shield-lock-fill me-2"></i>Welcome to SecureVault</h1>
+      <p class="mb-3 opacity-75">Protect files with AES-256-GCM encryption and hide messages inside images using LSB steganography.</p>
+      <button class="btn btn-light me-2 mb-1" data-view="encrypt"><i class="bi bi-lock me-1"></i>Encrypt a file</button>
+      <button class="btn btn-outline-light mb-1" data-view="stego"><i class="bi bi-image me-1"></i>Hide a message</button>
+    </div>
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3"><div class="card stat p-3"><i class="bi bi-file-earmark-lock2"></i><div class="fs-2 fw-bold" id="statEnc">0</div><small>Files encrypted</small></div></div>
+      <div class="col-6 col-lg-3"><div class="card stat p-3"><i class="bi bi-unlock"></i><div class="fs-2 fw-bold" id="statDec">0</div><small>Files decrypted</small></div></div>
+      <div class="col-6 col-lg-3"><div class="card stat p-3"><i class="bi bi-image"></i><div class="fs-2 fw-bold" id="statStego">0</div><small>Steganography operations</small></div></div>
+      <div class="col-6 col-lg-3"><div class="card stat p-3"><i class="bi bi-activity"></i><div class="fs-2 fw-bold" id="statTotal">0</div><small>Total activities</small></div></div>
+    </div>
+    <div class="row g-3 mb-4">
+      <div class="col-md-6"><div class="card feature-card p-4 h-100" data-view="encrypt"><h5><i class="bi bi-file-earmark-lock2 me-2 text-primary"></i>File Encryption &amp; Decryption</h5><p class="mb-0 text-body-secondary">Encrypt any file with a password into a <code>.svault</code> file and decrypt it later. Uses AES-256-GCM with PBKDF2 key derivation.</p></div></div>
+      <div class="col-md-6"><div class="card feature-card p-4 h-100" data-view="stego"><h5><i class="bi bi-image me-2 text-primary"></i>Image Steganography</h5><p class="mb-0 text-body-secondary">Hide a secret text message in the pixels of a PNG image (optionally encrypted first) and extract it again.</p></div></div>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-7"><div class="card p-3 h-100"><h6 class="mb-3">Recent activity</h6><ul class="list-group list-group-flush" id="recent"></ul></div></div>
+      <div class="col-lg-5"><div class="card p-3 h-100"><h6>Cryptography vs steganography</h6>
+        <p class="small mb-2"><b>Cryptography</b> makes data unreadable without a key. Everyone can see that a secret exists.</p>
+        <p class="small mb-2"><b>Steganography</b> hides the <em>existence</em> of the data inside an ordinary-looking carrier.</p>
+        <button class="btn btn-sm btn-outline-primary align-self-start" data-view="learn">Learn more</button></div></div>
+    </div>
+  </section>
+
+  <!-- FILE ENCRYPTION -->
+  <section class="view d-none" id="view-encrypt">
+    <h2 class="h3 mb-3"><i class="bi bi-file-earmark-lock2 me-2"></i>File Encryption &amp; Decryption</h2>
+    <ul class="nav nav-tabs mb-3"><li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabEnc">Encrypt</button></li><li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabDec">Decrypt</button></li></ul>
+    <div class="tab-content"><div class="tab-pane fade show active" id="tabEnc"><div class="card p-4">
+      <div class="dropzone" id="encDrop"><i class="bi bi-cloud-arrow-up"></i><p class="mb-0 mt-2">Drag &amp; drop a file here or click to browse (max 50 MB)</p><input type="file" hidden></div>
+      <div id="encInfo"></div>
+      <label class="form-label mt-3">Encryption password</label>
+      <div class="input-group"><input type="password" id="encPw" class="form-control" placeholder="At least 8 characters" data-strength="encBar" autocomplete="new-password"><button class="btn btn-outline-secondary pw-toggle" type="button"><i class="bi bi-eye"></i></button></div>
+      <div class="progress strength mt-2"><div id="encBar" class="progress-bar" style="width:0"></div></div>
+      <div class="mt-3 d-flex gap-2"><button class="btn btn-primary" id="encBtn"><i class="bi bi-lock me-1"></i>Encrypt</button><button class="btn btn-outline-secondary" id="encClear">Clear</button></div>
+      <div class="mt-3" id="encResult"></div>
+      <small class="text-body-secondary mt-3">If you forget the password, the file cannot be recovered. The original file is not deleted from your device.</small>
+    </div></div>
+    <div class="tab-pane fade" id="tabDec"><div class="card p-4">
+      <div class="dropzone" id="decDrop"><i class="bi bi-file-earmark-zip"></i><p class="mb-0 mt-2">Drop a <code>.svault</code> file here or click to browse</p><input type="file" accept=".svault" hidden></div>
+      <div id="decInfo"></div>
+      <label class="form-label mt-3">Password</label>
+      <div class="input-group"><input type="password" id="decPw" class="form-control" autocomplete="off"><button class="btn btn-outline-secondary pw-toggle" type="button"><i class="bi bi-eye"></i></button></div>
+      <div class="mt-3 d-flex gap-2"><button class="btn btn-primary" id="decBtn"><i class="bi bi-unlock me-1"></i>Decrypt</button><button class="btn btn-outline-secondary" id="decClear">Clear</button></div>
+      <div class="mt-3" id="decResult"></div>
+    </div></div></div>
+  </section>
+
+  <!-- STEGANOGRAPHY -->
+  <section class="view d-none" id="view-stego">
+    <h2 class="h3 mb-3"><i class="bi bi-image me-2"></i>Image Steganography</h2>
+    <ul class="nav nav-tabs mb-3"><li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabHide">Hide message</button></li><li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabExt">Extract message</button></li></ul>
+    <div class="tab-content"><div class="tab-pane fade show active" id="tabHide"><div class="card p-4">
+      <div class="dropzone" id="hideDrop"><i class="bi bi-image"></i><p class="mb-0 mt-2">Drop a PNG image here or click to browse (max 10 MB)</p><input type="file" accept="image/png,image/bmp" hidden></div>
+      <div id="hidePreview" class="d-none mt-3"><div class="small text-body-secondary mb-1">Original image <span id="hideDims"></span></div><img id="hideBefore" class="preview-img" alt="Original"></div>
+      <label class="form-label mt-3">Secret message</label>
+      <textarea id="msg" class="form-control" rows="4" placeholder="Type your secret message (Unicode supported)"></textarea>
+      <span id="capInfo" class="badge mt-2"></span>
+      <div class="form-check form-switch mt-3"><input class="form-check-input" type="checkbox" id="protect"><label class="form-check-label" for="protect">Protect message with a password (AES-GCM)</label></div>
+      <div id="hidePwBox" class="d-none mt-2"><div class="input-group"><input type="password" id="hidePw" class="form-control" placeholder="At least 8 characters" autocomplete="new-password"><button class="btn btn-outline-secondary pw-toggle" type="button"><i class="bi bi-eye"></i></button></div></div>
+      <div class="mt-3 d-flex gap-2"><button class="btn btn-primary" id="hideBtn"><i class="bi bi-eye-slash me-1"></i>Hide message</button><button class="btn btn-outline-secondary" id="hideClear">Clear</button></div>
+      <div id="hideAfterBox" class="d-none mt-3"><div class="small text-body-secondary mb-1">Modified image (looks identical to the eye)</div><img id="hideAfter" class="preview-img d-block mb-2" alt="Modified"><button class="btn btn-success btn-sm" id="hideDownload"><i class="bi bi-download me-1"></i>Download PNG</button></div>
+      <small class="text-body-secondary mt-3">Transparent areas are filled black. LSB hiding is not encryption and can be detected by analysis tools; share the output only as PNG (JPEG compression destroys the message).</small>
+    </div></div>
+    <div class="tab-pane fade" id="tabExt"><div class="card p-4">
+      <div class="dropzone" id="extDrop"><i class="bi bi-search"></i><p class="mb-0 mt-2">Drop an image containing a hidden message</p><input type="file" accept="image/png,image/bmp" hidden></div>
+      <div id="extPreviewBox" class="d-none mt-3"><img id="extPreview" class="preview-img" alt="Selected"></div>
+      <label class="form-label mt-3">Password (only if the message was protected)</label>
+      <div class="input-group"><input type="password" id="extPw" class="form-control" autocomplete="off"><button class="btn btn-outline-secondary pw-toggle" type="button"><i class="bi bi-eye"></i></button></div>
+      <div class="mt-3 d-flex gap-2"><button class="btn btn-primary" id="extBtn"><i class="bi bi-box-arrow-up me-1"></i>Extract message</button><button class="btn btn-outline-secondary" id="extClear">Clear</button></div>
+      <div id="extOut" class="d-none mt-3"><textarea id="extText" class="form-control" rows="4" readonly></textarea><button class="btn btn-sm btn-outline-primary mt-2" id="extCopy"><i class="bi bi-clipboard me-1"></i>Copy</button></div>
+    </div></div></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="view d-none" id="view-history">
+    <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h3 mb-0"><i class="bi bi-clock-history me-2"></i>Activity History</h2><button class="btn btn-outline-danger btn-sm" id="clearHistory"><i class="bi bi-trash me-1"></i>Clear history</button></div>
+    <div class="card p-3"><div class="table-responsive"><table class="table align-middle mb-0" id="historyTable"><thead><tr><th>Operation</th><th>File</th><th>Status</th><th>Date &amp; time</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+    <div id="historyEmpty" class="empty"><i class="bi bi-inbox"></i><p class="mb-0">No history yet.</p></div>
+    <small class="text-body-secondary">Only operation metadata is stored. Passwords, messages and keys are never saved.</small></div>
+  </section>
+
+  <!-- LEARNING CENTER -->
+  <section class="view d-none" id="view-learn">
+    <h2 class="h3 mb-3"><i class="bi bi-mortarboard me-2"></i>Security Learning Center</h2>
+    <div class="card p-3 mb-3"><h6>How SecureVault encrypts a file</h6><div class="flow"><span>Password</span><i class="bi bi-arrow-right"></i><span>+ random salt</span><i class="bi bi-arrow-right"></i><span>PBKDF2-SHA256</span><i class="bi bi-arrow-right"></i><span>256-bit key</span><i class="bi bi-arrow-right"></i><span>AES-GCM + random IV</span><i class="bi bi-arrow-right"></i><span>.svault</span></div>
+      <h6 class="mt-4">How a message is hidden</h6><div class="flow"><span>Text (UTF-8)</span><i class="bi bi-arrow-right"></i><span>Optional AES-GCM</span><i class="bi bi-arrow-right"></i><span>Header + length + data</span><i class="bi bi-arrow-right"></i><span>Bits into pixel LSBs</span><i class="bi bi-arrow-right"></i><span>PNG</span></div></div>
+    <div class="accordion mb-3" id="acc">
+      <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button" data-bs-toggle="collapse" data-bs-target="#a1">What is cryptography?</button></h2><div id="a1" class="accordion-collapse collapse show" data-bs-parent="#acc"><div class="accordion-body">The science of protecting information by transforming it so only holders of the correct key can read it. It provides confidentiality, integrity and authenticity.</div></div></div>
+      <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#a2">What is AES-256-GCM?</button></h2><div id="a2" class="accordion-collapse collapse" data-bs-parent="#acc"><div class="accordion-body">AES is a symmetric block cipher; 256 is the key size in bits. GCM is an <em>authenticated</em> mode: besides encrypting, it produces a tag so any modification or a wrong key is detected. A new IV (nonce) must be used for every encryption.</div></div></div>
+      <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#a3">What is PBKDF2?</button></h2><div id="a3" class="accordion-collapse collapse" data-bs-parent="#acc"><div class="accordion-body">A key derivation function that turns a human password into a strong key by applying HMAC-SHA-256 hundreds of thousands of times with a random salt. This slows down brute-force guessing and makes identical passwords produce different keys.</div></div></div>
+      <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#a4">What are steganography and LSB steganography?</button></h2><div id="a4" class="accordion-collapse collapse" data-bs-parent="#acc"><div class="accordion-body">Steganography hides the existence of a message inside another file. In LSB steganography, the least significant bit of each colour value is replaced by a message bit; changing a value by at most 1 is invisible to the eye. It needs a lossless format such as PNG.</div></div></div>
+      <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#a5">Real-world applications</button></h2><div id="a5" class="accordion-collapse collapse" data-bs-parent="#acc"><div class="accordion-body">Encryption: HTTPS, disk encryption, password managers, secure messaging. Steganography: digital watermarking, copyright marking, covert communication, and malware hiding data (a reason defenders study it).</div></div></div>
+      <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#a6">Limitations and precautions</button></h2><div id="a6" class="accordion-collapse collapse" data-bs-parent="#acc"><div class="accordion-body">Use long, unique passwords; there is no password recovery. Original files stay on your device after encryption. LSB data is lost by JPEG compression, resizing or screenshots, and can be found by statistical analysis, so steganography never replaces encryption.</div></div></div>
+    </div>
+    <div class="row g-3"><div class="col-md-6"><div class="card p-3 h-100"><h6><i class="bi bi-lock me-2"></i>Encryption</h6><ul class="small mb-0"><li>Hides the <b>meaning</b> of data</li><li>Output looks like random data</li><li>Its existence is obvious</li><li>Strength depends on key and algorithm</li></ul></div></div>
+      <div class="col-md-6"><div class="card p-3 h-100"><h6><i class="bi bi-eye-slash me-2"></i>Steganography</h6><ul class="small mb-0"><li>Hides the <b>existence</b> of data</li><li>Output looks like a normal image</li><li>Fragile and detectable by analysis</li><li>Best combined with encryption</li></ul></div></div></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="view d-none" id="view-about">
+    <h2 class="h3 mb-3"><i class="bi bi-info-circle me-2"></i>About the Project</h2>
+    <div class="card p-4 mb-3"><h4>SecureVault – Secure File Encryption &amp; Image Steganography System</h4>
+      <p>SecureVault is a browser-based tool that combines cryptography and steganography to protect files and confidential messages, with no backend.</p>
+      <h6>Problem statement</h6><p>Sensitive files and messages are often shared without protection, and many tools upload data to third-party servers. Users need a simple, local tool to encrypt files and conceal messages.</p>
+      <h6>Objectives</h6><ul><li>Implement real AES-256-GCM file encryption with PBKDF2 key derivation</li><li>Implement real LSB image steganography with optional encrypted messages</li><li>Keep all processing inside the browser</li><li>Teach the concepts through a learning center</li></ul>
+      <h6>Technologies</h6><p>HTML5, CSS3, Bootstrap 5, Bootstrap Icons, vanilla JavaScript, Web Crypto API, Canvas API, LocalStorage.</p>
+      <h6>Key features</h6><p>Drag-and-drop encryption, password strength meter, custom .svault format, PNG LSB encoder/decoder, activity history, light/dark theme.</p>
+      <h6>Scope</h6><p>Educational demonstration for desktop browsers; text messages only; files up to 50 MB.</p>
+      <h6>Future enhancements</h6><p>Hide files (not only text), random-pixel LSB placement, audio steganography, key files, secure-share links.</p></div>
+    <div class="card p-4"><h5>Student information (editable, saved locally)</h5><div class="row g-2">
+      <div class="col-md-6"><input class="form-control" placeholder="Student name" data-key="name"></div><div class="col-md-6"><input class="form-control" placeholder="Roll number" data-key="roll"></div>
+      <div class="col-md-6"><input class="form-control" placeholder="Course / Semester" data-key="course"></div><div class="col-md-6"><input class="form-control" placeholder="Guide / Faculty" data-key="guide"></div>
+      <div class="col-md-12"><input class="form-control" placeholder="College / Department" data-key="college"></div></div></div>
+  </section>
+</main>
+
+<div id="toastBox" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+<div class="modal fade" id="confirmModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="confirmTitle"></h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="confirmBody"></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-danger" id="confirmYes">Confirm</button></div></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/history.js"></script>
+<script src="js/encryption.js"></script>
+<script src="js/steganography.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
